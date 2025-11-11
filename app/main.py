@@ -62,7 +62,7 @@ async def create_user(user_data: UserCreate):
     description="저장된 모든 사용자 정보 목록을 반환합니다."
 )
 async def read_users():
-    # 쿼리 파라미터 없이 모든 데이터를 반환합니다.
+    
     return list(fake_db.values())
 
 @app.get("/users/{user_id}", response_model=User, summary="특정 사용자 조회", description="user_id에 해당하는 사용자 정보 반환")
