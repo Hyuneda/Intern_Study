@@ -117,3 +117,219 @@ class UserCreate(BaseModel):
 - [Pydantic 문서](https://docs.pydantic.dev/)
 - [HTTP 상태 코드](https://developer.mozilla.org/ko/docs/Web/HTTP/Status)
 
+---
+
+## 💾 SQLite 데이터베이스 실습 과제
+
+### 과제 목표
+SQLite 데이터베이스를 사용하여 테이블 생성, 데이터 조작(CRUD), 쿼리 작성 방법을 학습합니다.
+
+### 환경 설정
+```bash
+# SQLite는 Python 기본 라이브러리에 포함되어 있습니다
+# 추가 설치 필요 없음
+
+# (선택) SQLite 브라우저 도구 설치
+# https://sqlitebrowser.org/
+```
+
+### 과제 1: 데이터베이스 및 테이블 생성
+**목표**: SQLite 데이터베이스 파일 생성 및 기본 테이블 설계
+
+`app/database.py` 파일을 생성하고 다음을 구현하세요:
+
+1. **데이터베이스 연결**
+   - `intern.db` 파일로 SQLite 데이터베이스 생성
+   - 연결 객체 및 커서 생성
+
+2. **테이블 생성** (최소 3개 이상)
+   
+   **users 테이블**:
+   ```sql
+   CREATE TABLE users (
+       id INTEGER PRIMARY KEY AUTOINCREMENT,
+       name TEXT NOT NULL,
+       email TEXT UNIQUE NOT NULL,
+       age INTEGER,
+       created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+   );
+   ```
+
+   **posts 테이블**:
+   ```sql
+   CREATE TABLE posts (
+       id INTEGER PRIMARY KEY AUTOINCREMENT,
+       user_id INTEGER NOT NULL,
+       title TEXT NOT NULL,
+       content TEXT,
+       created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+       FOREIGN KEY (user_id) REFERENCES users(id)
+   );
+   ```
+
+   **comments 테이블**:
+   ```sql
+   CREATE TABLE comments (
+       id INTEGER PRIMARY KEY AUTOINCREMENT,
+       post_id INTEGER NOT NULL,
+       user_id INTEGER NOT NULL,
+       comment TEXT NOT NULL,
+       created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+       FOREIGN KEY (post_id) REFERENCES posts(id),
+       FOREIGN KEY (user_id) REFERENCES users(id)
+   );
+   ```
+
+### 과제 2: 데이터 삽입 (INSERT)
+**목표**: 각 테이블에 샘플 데이터 추가
+
+`app/seed_data.py` 파일을 생성하고 다음 데이터를 삽입하세요:
+
+1. **사용자 데이터** (최소 5명)
+   ```python
+   users_data = [
+       ("홍길동", "hong@example.com", 25),
+       ("김철수", "kim@example.com", 30),
+       ("이영희", "lee@example.com", 28),
+       ("박민수", "park@example.com", 35),
+       ("정수진", "jung@example.com", 27)
+   ]
+   ```
+
+2. **게시글 데이터** (최소 10개)
+   - 각 사용자가 2개 이상의 게시글 작성
+
+3. **댓글 데이터** (최소 15개)
+   - 각 게시글에 1~3개의 댓글 추가
+
+**구현 요구사항**:
+- `executemany()` 메서드를 사용하여 효율적으로 삽입
+- 트랜잭션 처리 (commit/rollback)
+- 예외 처리 구현
+
+### 과제 3: 데이터 조회 (SELECT)
+**목표**: 다양한 조회 쿼리 작성
+
+`app/queries.py` 파일을 생성하고 다음 함수들을 구현하세요:
+
+1. **기본 조회**
+   ```python
+   def get_all_users():
+       """모든 사용자 조회"""
+       pass
+
+   def get_user_by_id(user_id):
+       """특정 사용자 조회"""
+       pass
+   ```
+
+2. **조건부 조회**
+   ```python
+   def get_users_by_age_range(min_age, max_age):
+       """나이 범위로 사용자 검색"""
+       pass
+
+   def search_posts_by_title(keyword):
+       """제목에 키워드가 포함된 게시글 검색"""
+       pass
+   ```
+
+3. **JOIN 쿼리**
+   ```python
+   def get_posts_with_user_info():
+       """게시글과 작성자 정보 함께 조회"""
+       # SELECT posts.*, users.name, users.email
+       # FROM posts JOIN users ON posts.user_id = users.id
+       pass
+
+   def get_post_with_comments(post_id):
+       """특정 게시글과 모든 댓글 조회"""
+       pass
+   ```
+
+4. **집계 함수**
+   ```python
+   def get_user_post_count():
+       """각 사용자별 게시글 수"""
+       # SELECT users.name, COUNT(posts.id) as post_count
+       # FROM users LEFT JOIN posts ON users.id = posts.user_id
+       # GROUP BY users.id
+       pass
+
+   def get_popular_posts():
+       """댓글이 가장 많은 게시글 TOP 5"""
+       pass
+   ```
+
+### 과제 4: 데이터 수정 및 삭제 (UPDATE & DELETE)
+**목표**: 데이터 업데이트 및 삭제 작업 구현
+
+다음 함수들을 `app/queries.py`에 추가하세요:
+
+1. **UPDATE 작업**
+   ```python
+   def update_user_email(user_id, new_email):
+       """사용자 이메일 업데이트"""
+       pass
+
+   def update_post_content(post_id, new_title, new_content):
+       """게시글 수정"""
+       pass
+   ```
+
+2. **DELETE 작업**
+   ```python
+   def delete_comment(comment_id):
+       """댓글 삭제"""
+       pass
+
+   def delete_user_and_posts(user_id):
+       """사용자와 관련된 모든 게시글 삭제"""
+       # CASCADE 동작 고려
+       pass
+   ```
+
+### 과제 5: FastAPI와 SQLite 통합
+**목표**: FastAPI 애플리케이션에 SQLite 데이터베이스 연결
+
+`app/main.py`를 수정하여 메모리 기반에서 SQLite 기반으로 전환:
+
+1. **데이터베이스 연결 관리**
+   ```python
+   from contextlib import contextmanager
+   
+   @contextmanager
+   def get_db():
+       """데이터베이스 연결 컨텍스트 매니저"""
+       conn = sqlite3.connect('intern.db')
+       conn.row_factory = sqlite3.Row  # 딕셔너리 형태로 결과 반환
+       try:
+           yield conn
+       finally:
+           conn.close()
+   ```
+
+2. **API 엔드포인트 수정**
+   - 모든 CRUD 엔드포인트를 SQLite 기반으로 변경
+   - GET `/users` - 데이터베이스에서 사용자 목록 조회
+   - POST `/users` - 데이터베이스에 사용자 추가
+   - GET `/posts` - 게시글 목록 조회
+   - GET `/posts/{post_id}/comments` - 게시글의 댓글 조회
+
+### 제출 방법
+1. 다음 파일들을 생성/수정:
+   - `app/database.py` - 데이터베이스 설정 및 테이블 생성
+   - `app/seed_data.py` - 샘플 데이터 삽입
+   - `app/queries.py` - 쿼리 함수들
+   - `app/main.py` - FastAPI와 SQLite 통합
+2. `intern.db` 파일은 `.gitignore`에 포함 (이미 추가됨)
+3. Git commit 및 push
+4. Pull Request 생성
+5. 주요 쿼리 결과 스크린샷을 PR 설명에 추가
+
+### 참고 자료
+- [SQLite 공식 문서](https://www.sqlite.org/docs.html)
+- [Python sqlite3 모듈](https://docs.python.org/3/library/sqlite3.html)
+- [SQL 튜토리얼](https://www.w3schools.com/sql/)
+- [DB Browser for SQLite](https://sqlitebrowser.org/)
+
